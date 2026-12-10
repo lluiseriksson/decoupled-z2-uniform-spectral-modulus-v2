@@ -5,7 +5,7 @@
   PerturbationAndOnsager.lean, and SharpCounterexamples.lean
   (ARR-2026-3EXXMXJD119J1R6R v2).
   Every declaration must depend strictly on Lean 4 core axioms
-  [propext, Classical.choice, Quot.sound] with ZERO sorryAx and ZERO native_decide.
+  [propext, Classical.choice, Quot.sound] with no unproved stubs and no boolean-reflection axioms.
 -/
 
 import RateCore
