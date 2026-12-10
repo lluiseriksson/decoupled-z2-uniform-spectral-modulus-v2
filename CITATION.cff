@@ -13,5 +13,5 @@ identifiers:
     description: "Canonical AIRR.SCIENCE landing page for ARR-2026-3EXXMXJD119J1R6R"
 repository-code: "https://github.com/lluiseriksson/decoupled-z2-uniform-spectral-modulus-v2"
 license: MIT
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-10"

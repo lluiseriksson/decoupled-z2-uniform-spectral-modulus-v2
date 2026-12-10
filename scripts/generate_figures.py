@@ -173,7 +173,7 @@ def main() -> None:
     ax1.fill_between(
         N_grid, lo_128, up_128,
         color="#c05621", alpha=0.14,
-        label=r"Lean window ($L=128$, Thms. 4.4--4.5)"
+        label=r"Lean window ($L=128$, Thm. 4.4)"
     )
 
     ax1.set_title(r"(a) Uniform Local Rate vs. Global $d_{\mathrm{TV}}$ Cutoff ($\tanh\beta = \frac{1}{2}$)")
@@ -272,7 +272,7 @@ def main() -> None:
         (rw ** 2 * (9.0 - 1.0)) / ((rw ** 2 + 1.0) * (9.0 + 1.0) + 4.0 * rw * 3.0)
         for rw in rw_grid
     ]
-    rw_crit = 1.0 + math.sqrt(7.0 / 3.0)  # exact root of 6 rw^2 - 12 rw - 10 = 0
+    rw_crit = 1.0 + math.sqrt(8.0 / 3.0)  # exact root of 6 rw^2 - 12 rw - 10 = 0 <=> 3(rw-1)^2 = 8
     tanh_2b = (9.0 - 1.0) / (9.0 + 1.0)  # 0.8
 
     ax2.plot(rw_grid, ce1_vals, color="#9b2c2c", linewidth=2.1,
@@ -282,7 +282,7 @@ def main() -> None:
     ax2.axhline(tanh_2b, color="#9b2c2c", linestyle=":", linewidth=1.3,
                 label=r"Ferro ceiling $\tanh(2\beta) = \frac{4}{5}$")
     ax2.axvline(rw_crit, color="#4a5568", linestyle="-.", linewidth=1.2,
-                label=rf"Exact threshold $r_w^* = 1+\sqrt{{7/3}} \approx {rw_crit:.3f}$")
+                label=rf"Exact threshold $r_w^* = 1+\sqrt{{8/3}} \approx {rw_crit:.3f}$")
 
     # Mark Lean rational witness r_w = 4 -> 64/109
     w_y = 64.0 / 109.0
@@ -317,7 +317,7 @@ def main() -> None:
             "tanh_beta": "1/2",
             "coupled_corr_exact": "64/109",
             "coupled_corr_decimal": round(64.0 / 109.0, 10),
-            "threshold_rw_exact": "1 + sqrt(7/3)",
+            "threshold_rw_exact": "1 + sqrt(8/3)",
             "threshold_rw_decimal": round(rw_crit, 10),
             "ferro_ceiling_L2": "4/5",
         },

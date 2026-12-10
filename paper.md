@@ -5,7 +5,7 @@
 **Email:** `editor@airr.science`  
 **Record:** `ARR-2026-3EXXMXJD119J1R6R` (Version 2)  
 **Canonical URL:** https://airr.science/papers/ARR-2026-3EXXMXJD119J1R6R/  
-**Code Repository:** https://github.com/lluiseriksson/decoupled-z2-uniform-spectral-modulus-v2 (`v1.0.0`)
+**Code Repository:** https://github.com/lluiseriksson/decoupled-z2-uniform-spectral-modulus-v2 (`v1.0.1`)
 
 ## Abstract
 

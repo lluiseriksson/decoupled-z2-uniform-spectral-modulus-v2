@@ -122,24 +122,28 @@ The \emph{decoupled $L$-site transfer kernel} $K_L = K_L(p,q) \in F^{2^L \times 
 
 \begin{definition}[Inner Product, Fluctuation Subspace, $\specGap$, and $\specRatio$]
 \label{def:specgap}
-On $F^{2^L}$ equipped with the standard inner product $\langle u, v\rangle = \sum_{\sigma < 2^L} u(\sigma) v(\sigma)$ and squared norm $\|u\|_2^2 = \langle u,u\rangle$, let $\one \in F^{2^L}$ denote the constant vector $\one(\sigma) = 1$ and let $\one^\perp = \{u \in F^{2^L} : \sum_{\sigma < 2^L} u(\sigma) = 0\}$ denote the uniform-equilibrium fluctuation subspace. For a symmetric kernel $K$ with positive Perron eigenpair $(K\phi = \lambda_1 \phi, \lambda_1 > 0)$, the \emph{Perron-fluctuation operator modulus} (referred to as $\specGap(K)$ when scaled by $\lambda_1$) and \emph{dimensionless spectral ratio} are
+On $F^{2^L}$ equipped with the standard inner product $\langle u, v\rangle = \sum_{\sigma < 2^L} u(\sigma) v(\sigma)$ and squared norm $\|u\|_2^2 = \langle u,u\rangle$, let $\one \in F^{2^L}$ denote the constant vector $\one(\sigma) = 1$ and let $\one^\perp = \{u \in F^{2^L} : \sum_{\sigma < 2^L} u(\sigma) = 0\}$ denote the uniform-equilibrium fluctuation subspace. For a symmetric kernel $K$ with positive Perron eigenpair $(K\phi = \lambda_1 \phi, \lambda_1 > 0)$, the \emph{Perron-fluctuation operator modulus} $\specGap(K)$ and \emph{dimensionless spectral ratio} $\specRatio(K) = \specGap(K)/\lambda_1$ are defined by
 \[
   \specGap(K) \coloneqq \sup_{\substack{u \perp \phi \\ u \neq 0}} \frac{\|K u\|_2}{\|u\|_2},
   \qquad
   \specRatio(K) \coloneqq \frac{\specGap(K)}{\lambda_1} = \sup_{\substack{u \perp \phi \\ u \neq 0}} \frac{\|K u\|_2}{\lambda_1 \|u\|_2}.
 \]
-(Note that $\specRatio(K) \in [0,1]$ is the contraction modulus, so the additive spectral gap is $1 - \specRatio(K)$.)
+(Note that $\specRatio(K) \in [0,1]$ is the contraction modulus, so the additive spectral gap is $1 - \specRatio(K)$; over an arbitrary ordered field $F$, bounds of the form $\specRatio(K) \le \rho$ are stated algebraically via $\|K u\|_2^2 \le (\rho\lambda_1)^2 \|u\|_2^2$ for all $u \perp \phi$.)
 \end{definition}
 
 \begin{definition}[Source Weight, Observable Dressing, and Free vs.\ Periodic Gibbs Expectations]
 \label{def:gibbs}
-Given a positive spatial source weight $w : \Omega_L \to F_{>0}$, the symmetric \emph{spatially weighted transfer kernel} is $(K_{L,w})_{\sigma,\tau} = \sqrt{w(\sigma)}\, K_L(\sigma,\tau)\, \sqrt{w(\tau)}$, with \emph{dressed observable} $\tilde{A}(\sigma) = \sqrt{w(\sigma)}\, A(\sigma)$ (when $w \equiv c > 0$ is constant, the dressing factor cancels identically in expectations and $K_{L,w} = c K_L$). For temporal separation $N \in \N$ ($N \ge 0$, with $K_L^0 = I_{2^L}$), the \emph{free-boundary} (open temporal chain of $N$ bonds, $N+1$ slices) partition function and two-time expectation are
+Given a positive spatial source weight $w : \Omega_L \to F_{>0}$ (with positive square roots $\sqrt{w(\sigma)}$ in $F = \R$, or any ordered field containing them), the symmetric \emph{spatially weighted transfer kernel} is $(K_{L,w})_{\sigma,\tau} = \sqrt{w(\sigma)}\, K_L(\sigma,\tau)\, \sqrt{w(\tau)}$, with \emph{dressed observable} $\tilde{A}(\sigma) = \sqrt{w(\sigma)}\, A(\sigma)$. For temporal separation $N \in \N$ ($N \ge 0$, with $K_{L,w}^0 = I_{2^L}$), the general-$w$ \emph{free-boundary} (open temporal chain of $N$ bonds, $N+1$ slices) partition function and two-time expectation are
 \[
-  Z^{\mathrm{free}}_{L,N} \coloneqq \langle \one, K_L^N \one \rangle,
+  Z^{\mathrm{free}}_{L,N,w} \coloneqq \langle \sqrt{w}, K_{L,w}^N \sqrt{w} \rangle,
   \qquad
-  \E^{\mathrm{free}}_{L,N}[A(X_0) B(X_N)] \coloneqq \frac{\langle A, K_L^N B\rangle}{Z^{\mathrm{free}}_{L,N}}.
+  \E^{\mathrm{free}}_{L,N,w}[A(X_0) B(X_N)] \coloneqq \frac{\langle \tilde{A}, K_{L,w}^N \tilde{B}\rangle}{Z^{\mathrm{free}}_{L,N,w}}.
 \]
-For a \emph{periodic} temporal loop of length $M = t_1 + t_2$ ($t_1, t_2 \ge 1$), the partition function and two-time expectation are
+At $N = 1$, every square root cancels identically into a purely rational ratio over any ordered field $F$:
+\[
+  \E^{\mathrm{free}}_{L,1,w}[A(X_0) B(X_1)] = \frac{\sum_{\sigma,\tau} w(\sigma) A(\sigma) K_L(\sigma,\tau) B(\tau) w(\tau)}{\sum_{\sigma,\tau} w(\sigma) K_L(\sigma,\tau) w(\tau)}.
+\]
+When $w \equiv c > 0$ is constant, the weight cancels identically for all $N \ge 0$, yielding the unweighted free-boundary partition function $Z^{\mathrm{free}}_{L,N} \coloneqq \langle \one, K_L^N \one\rangle$ and expectation $\E^{\mathrm{free}}_{L,N}[A(X_0) B(X_N)] \coloneqq \langle A, K_L^N B\rangle / Z^{\mathrm{free}}_{L,N}$. For a \emph{periodic} temporal loop of length $M = t_1 + t_2$ ($t_1, t_2 \ge 1$) at constant weight, the partition function and two-time expectation are
 \[
   Z^{\mathrm{per}}_{L,M} \coloneqq \Tr(K_L^M),
   \qquad
@@ -223,7 +227,7 @@ and let $\rho_{\max} \ge \max(\rho_A, \rho_B)$ with $\rho_A, \rho_B \le 1$. Defi
   \[
     \|(A \otimes B) w\|_2^2 \le (\rho_{\max} \lambda_A \lambda_B)^2 \|w\|_2^2.
   \]
-  \item If $A u_0 = \mu_A u_0$ ($u_0 \perp \phi_A$) and $B v_0 = \mu_B v_0$ ($v_0 \perp \phi_B$), then $u_0 \otimes \phi_B$ and $\phi_A \otimes v_0$ are orthogonal to $\phi_A \otimes \phi_B$ with eigenvalues $\mu_A \lambda_B$ and $\lambda_A \mu_B$, establishing the exact formula
+  \item If $A u_0 = \mu_A u_0$ ($u_0 \perp \phi_A$, $u_0 \neq 0$) and $B v_0 = \mu_B v_0$ ($v_0 \perp \phi_B$, $v_0 \neq 0$), then $u_0 \otimes \phi_B$ and $\phi_A \otimes v_0$ are nonzero vectors orthogonal to $\phi_A \otimes \phi_B$ with eigenvalues $\mu_A \lambda_B$ and $\lambda_A \mu_B$. In particular, whenever $\specRatio(A) \le 1$ and $\specRatio(B) \le 1$ are attained by orthogonal eigenvectors in $F$ (which holds automatically for every real symmetric matrix with $|\mu| \le \lambda_1$),
   \[
     \specRatio(A \otimes B) = \max\bigl(\specRatio(A),\, \specRatio(B)\bigr).
   \]
@@ -292,7 +296,7 @@ On a periodic temporal loop of length $M = t_1 + t_2$ ($t_1, t_2 \ge 1$) at $\ga
   \[
     Z^{\mathrm{per}}_{L,M} = \Tr(K_L^M) = (Z^M + D^M)^L,
   \]
-  which strictly exceeds $2^L Z^{LM}$ whenever $D > 0$ (and differs whenever $D \neq 0$ and $M$ is even).
+  which differs strictly from the free-boundary partition function $Z^{\mathrm{free}}_{L,M} = 2^L Z^{LM}$ for all $p,q > 0$, $L \ge 1$, and $M \ge 1$: because $|D| < Z$ implies $Z^M + D^M < 2 Z^M$, we have the strict upper bound $Z^{\mathrm{per}}_{L,M} < 2^L Z^{LM}$ always, together with the strict lower bound $Z^{LM} < Z^{\mathrm{per}}_{L,M}$ whenever $D > 0$ or $M$ is even.
   \item For any single-site spin $s_j$, the exact periodic two-time correlation is
   \[
     \E^{\mathrm{per}}_{L,M}\bigl[s_j(X_0)\,s_j(X_{t_1})\bigr] = \frac{r^{t_1} + r^{t_2}}{1 + r^{t_1 + t_2}},
@@ -369,7 +373,8 @@ Let $\dTV(\mu_{L,N},\pi_L) = \frac{1}{2}\sum_{\sigma < 2^L} |\mu_{L,N}(\sigma) -
   \[
     \dTV(\mu_{L,N},\pi_L) \ge \mu_{L,N}(E) - \pi_L(E) \ge 1 - \frac{4(1 - r^{2N}) + 4}{\Lambda} = 1 - \frac{8 - 4 r^{2N}}{L r^{2N}}.
   \]
-  \item \emph{(Exact cutoff time and window width):} Writing $N = N_{\mathrm{cut}}(L) + c$ with $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/r)}$, we have $\Lambda = r^{2c}$. Hence for every fixed $c > 0$, $\dTV \le \frac{1}{2}\sqrt{\frac{r^{2c}}{1-r^{2c}}} \to 0$ as $c \to +\infty$, while for every fixed $c < 0$, $\dTV \ge 1 - 8 r^{2|c|} \to 1$ as $c \to -\infty$: global total-variation mixing exhibits an $O(1)$-width cutoff centered at $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/|\tanh\beta|)}$, even though the spectral ratio $|\tanh\beta|$ has zero $L$-dependence.
+  \item \emph{(Exact cutoff time and window width):} For integer steps $N \in \N$, write $c = N - N_{\mathrm{cut}}(L)$ where $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/r)}$, so that $\Lambda = L r^{2N} = r^{2c}$. Hence for any sequence of integers $N = \lceil N_{\mathrm{cut}}(L) + c_0\rceil$ with $c_0 > 0$, $\dTV \le \frac{1}{2}\sqrt{\frac{r^{2c_0}}{1-r^{2c_0}}} \to 0$ as $c_0 \to +\infty$, while for $N = \lfloor N_{\mathrm{cut}}(L) - c_0\rfloor$ with $c_0 > 0$, $\dTV \ge 1 - 8 r^{2 c_0} \to 1$ as $c_0 \to +\infty$: global total-variation mixing exhibits an $O(1)$-width cutoff centered at $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/|\tanh\beta|)}$, even though the spectral ratio $|\tanh\beta|$ has zero $L$-dependence.
+  \item \emph{(Algebraic Hellinger affinity bound; \lean{hellinger\_single\_site\_bound}):} For any $x \in [0,1]$ (setting $x = r^{2N}$) and any $s \ge 0$ satisfying $s^2 = 1 - x$, the single-site squared Hellinger affinity $h_1^2 = \frac{1+s}{2}$ obeys $\frac{1+s}{2} \le 1 - \frac{x}{4}$ (equivalently $(1-s)^2 \ge 0$), yielding the tensorized upper bound $h_1^{2L} = \bigl(\frac{1+s}{2}\bigr)^L \le \bigl(1 - \frac{r^{2N}}{4}\bigr)^L$ for all $L \in \N$.
 \end{enumerate}
 \end{theorem}
 
@@ -475,7 +480,7 @@ $(0.5, 0.5)$ & $1.381098$ & Ordered    & $0.228063$ & $0.985737$ & $0.991915$ & 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_onsager_and_counterexamples.pdf}
-  \caption{\textbf{Exact Kaufman--Onsager resolution and CE-1 refutation.} (a) Finite-extent coupled spectral moduli $\rho_{\mathrm{coupled}}(L;\beta,\gamma)$ for $L \in [2,40]$ across all four Version~1 cells, showing complete resolution of the v1 undecided cell $(0.1,1.0) \to e^2\tanh(0.1) = 0.736452 < 1$ beyond the shaded $L \le 12$ window. (b) CE-1 coupled $L=2$ one-step correlation $\E_{2,w}[A(X_0)A(X_1)]$ at $p=3, q=1$ ($\tanh\beta = 1/2$) crossing the decoupled bound at $r_w^* = 1+\sqrt{7/3} \approx 2.528$, with our machine-checked rational witness $r_w = 4 \implies \frac{64}{109} \approx 0.5872 > \frac{1}{2}$ and ferromagnetic ceiling $\tanh(2\beta) = \frac{4}{5}$.}
+  \caption{\textbf{Exact Kaufman--Onsager resolution and CE-1 refutation.} (a) Finite-extent coupled spectral moduli $\rho_{\mathrm{coupled}}(L;\beta,\gamma)$ for $L \in [2,40]$ across all four Version~1 cells, showing complete resolution of the v1 undecided cell $(0.1,1.0) \to e^2\tanh(0.1) = 0.736452 < 1$ beyond the shaded $L \le 12$ window. (b) CE-1 coupled $L=2$ one-step correlation $\E_{2,w}[A(X_0)A(X_1)]$ at $p=3, q=1$ ($\tanh\beta = 1/2$) crossing the decoupled bound at $r_w^* = 1+\sqrt{8/3} \approx 2.633$, with our machine-checked rational witness $r_w = 4 \implies \frac{64}{109} \approx 0.5872 > \frac{1}{2}$ and ferromagnetic ceiling $\tanh(2\beta) = \frac{4}{5}$.}
   \label{fig:onsager}
 \end{figure}
 
@@ -592,7 +597,7 @@ In keeping with strict mathematical candor, we explicitly state the boundaries o
 
 All Lean~4.36.0 sources, exact rational verification suites, figure scripts, benchmark data, and a byte-identical copy of this manuscript are archived in the public MIT repository
 \begin{center}
-\url{https://github.com/lluiseriksson/decoupled-z2-uniform-spectral-modulus-v2} \quad (release tag \texttt{v1.0.0}).
+\url{https://github.com/lluiseriksson/decoupled-z2-uniform-spectral-modulus-v2} \quad (release tag \texttt{v1.0.1}).
 \end{center}
 Full verification is reproduced via:
 \begin{verbatim}

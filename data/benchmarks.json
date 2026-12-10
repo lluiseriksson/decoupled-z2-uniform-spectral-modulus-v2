@@ -85,8 +85,8 @@
     "tanh_beta": "1/2",
     "coupled_corr_exact": "64/109",
     "coupled_corr_decimal": 0.5871559633,
-    "threshold_rw_exact": "1 + sqrt(7/3)",
-    "threshold_rw_decimal": 2.5275252317,
+    "threshold_rw_exact": "1 + sqrt(8/3)",
+    "threshold_rw_decimal": 2.6329931619,
     "ferro_ceiling_L2": "4/5"
   }
 }
