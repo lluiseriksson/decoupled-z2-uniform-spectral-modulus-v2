@@ -1,0 +1,33 @@
+name = "decoupled-z2-uniform-spectral-modulus"
+version = "2.0.0"
+defaultTargets = ["RateCore", "TensorAndBoundary", "CutoffAndPrefactor", "PerturbationAndOnsager", "SharpCounterexamples", "AuditAxioms"]
+
+[[lean_lib]]
+name = "RateCore"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "TensorAndBoundary"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "CutoffAndPrefactor"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "PerturbationAndOnsager"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "SharpCounterexamples"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]

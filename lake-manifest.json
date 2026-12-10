@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "«decoupled-z2-uniform-spectral-modulus»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

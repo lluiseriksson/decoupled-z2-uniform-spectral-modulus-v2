@@ -1,0 +1,609 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\specGap}{\operatorname{specGap}}
+\newcommand{\specRatio}{\operatorname{specRatio}}
+\newcommand{\dTV}{d_{\mathrm{TV}}}
+\newcommand{\one}{\mathbf{1}}
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\newcommand{\lean}[1]{\texttt{\footnotesize #1}}
+
+\title{\textbf{The Rate Without the Extent:}\\[4pt]
+\large Machine-Checked Uniform Spectral Modulus, Two-Factor Tensorization, Mixing Cutoff, Additive Stability, and Sharp Counterexamples for the Decoupled $\mathbb{Z}_2^L$ Transfer Slice}
+
+\author{Lluis Eriksson\\
+Independent Researcher, Östersund, Sweden\\
+\texttt{editor@airr.science}}
+
+\date{December 10, 2026 \quad(\texttt{ARR-2026-3EXXMXJD119J1R6R}, Version 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, formally verified Version~2 upgrade of \texttt{ARR-2026-3EXXMXJD119J1R6R}, replacing the archived Version~1 note with standalone definitions, full proofs, five sharp counterexample mechanisms, and a zero-Mathlib Lean~4.36.0 library (56 audited headline declarations, \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}) paired with an AST-audited zero-float exact rational/SymPy suite. On the $L$-site configuration space $\Omega_L = \{0,1\}^L$ with temporal coupling parameters $p,q > 0$ ($p = e^\beta, q = e^{-\beta}$, $Z = p+q$, $D = p-q$, $r = D/Z = \tanh\beta$), we prove five main structural results separating \emph{extent-independent decay rates} from \emph{extent-dependent amplitudes and global mixing times}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{All-$\beta$ Uniform Spectral Modulus \& Off-by-One Repair (Section~\ref{sec:core}):} Correcting Version~1's site-splitting exponent error at $L \to L+1$, we prove by a Kronecker-free induction valid for all $p,q>0$ (ferromagnetic, critical, and antiferromagnetic) and all $L \ge 1$ that $\|K_L u\|_2^2 \le (D/Z)^2 Z^{2L}\|u\|_2^2$ on $\one^\perp$, with exact single-site attainment $\specRatio(K_L) = |\tanh\beta|$.
+  \item \textbf{General Two-Factor Perron Tensorization \& Temporal Boundary Separation (Section~\ref{sec:tensor}):} For any two symmetric positive-Perron kernels $(A,\phi_A,\lambda_A,\rho_A)$ and $(B,\phi_B,\lambda_B,\rho_B)$, we prove $\rho(A\otimes B) = \max(\rho_A,\rho_B)$ with exact left/right attainment, yielding extent-uniform moduli for arbitrary localized coupled defects attached to a decoupled bath and for bounded inhomogeneous temporal disorder. We restore the omitted constant-weight hypothesis and $N \ge 0$ domain for free-boundary covariance decay ($Z^{\mathrm{free}}_{L,N} = 2^L Z^{LN}$), and prove exact periodic-boundary separation $Z^{\mathrm{per}}_{L,M} = (Z^M+D^M)^L$ with strict antipodal excess $(r^{t_1}+r^{t_2})/(1+r^{t_1+t_2}) > r^{t_1}$.
+  \item \textbf{Exact Rate-vs-Prefactor Separation \& Non-Asymptotic Two-Sided Mixing Cutoff (Section~\ref{sec:cutoff}):} Using orthogonal Walsh diagonalization, we prove identical decay rate $r^N$ with diverging extensive amplitude $\Cov(M_L) = L r^N$ and vanishing intensive amplitude $\Cov(m_L) = r^N/L$, exact point-mass chi-square divergence $\chi^2(\mu_{L,N},\pi_L) = (1+r^{2N})^L - 1$, and non-asymptotic two-sided total-variation cutoff bounds $\dTV(\mu_{L,N},\pi_L)^2 \le \frac{L r^{2N}}{4(1-L r^{2N})}$ (when $L r^{2N} < 1$) and $\dTV(\mu_{L,N},\pi_L) \ge 1 - \frac{8 - 4 r^{2N}}{L r^{2N}}$, pinning the global mixing transition at $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/|\tanh\beta|)}$.
+  \item \textbf{Weyl--Rayleigh Additive Stability \& Exact Onsager--Kaufman Resolution (Section~\ref{sec:perturb}):} For any symmetric additive perturbation $K_L + E$ with $\|E\|_2 \le \varepsilon Z^L$ and $0 \le \varepsilon < \frac{1-|\tanh\beta|}{2}$, we prove the extent-uniform spectral-ratio envelope $|\lambda_2|/\lambda_1 \le (|\tanh\beta|+\varepsilon)/(1-\varepsilon) < 1$ for all $L \ge 1$. For fixed-$\gamma$ periodic 2D Ising coupling, we formalize the exact algebraic Onsager--Kaufman duality equivalence $e^{2\gamma}\tanh\beta < 1 \Leftrightarrow \sinh(2\beta)\sinh(2\gamma) < 1$ and resolve Version~1's previously undecided cell $(\beta,\gamma) = (0.1,1.0)$: it lies strictly in the disordered phase ($\sinh 0.2\sinh 2.0 \approx 0.7302 < 1$) with exact asymptotic modulus $e^2\tanh(0.1) \approx 0.73645 < 1$ and horizontal branch-point gap $\kappa_{\mathrm{bp}} \approx 0.07234$ ($1/\kappa_{\mathrm{bp}} \approx 13.82$ sites), explaining Version~1's $3.49\times 10^{-2}$ drift at $L=10\to 12$.
+  \item \textbf{Five-Mechanism Sharp Counterexamples (Section~\ref{sec:counterexamples}):} We prove five sharp counterexamples showing every hypothesis is load-bearing, including an explicit coupled $L=2$ witness $(p,q,r_w)=(3,1,4)$ with $\E_{2,w}[A(X_0)A(X_1)] = \frac{64}{109} > \frac{1}{2} = \tanh\beta$ refuting Version~1's unqualified Corollaries~5.3--5.4.
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{Keywords:} transfer operator, uniform spectral modulus, tensorization, total-variation cutoff, Weyl--Rayleigh perturbation, Onsager--Kaufman duality, sharp counterexamples, Lean~4 formal verification.
+
+\section{Introduction, Program Context, and Summary of v1-to-v2 Repairs}
+\label{sec:intro}
+
+A recurring tension in lattice statistical mechanics and Markov chain analysis is the distinction between \emph{local temporal relaxation rates} and \emph{global spatial mixing behavior} as the spatial extent $L$ grows without bound~\cite{levin2017markov,friedli2017statistical}. For a transfer kernel $K_L$ acting on the $2^L$-dimensional state space $\Omega_L = \{0,1\}^L$ of a finite $\Z_2$ slice, the spectral ratio $\specRatio(K_L) = \max_{u \perp \phi_L} \|K_L u\|_2 / (\lambda_1(K_L)\|u\|_2)$ governs the exponential decay rate of two-time correlations at fixed separation $N$. Yet even when $\specRatio(K_L)$ is strictly bounded away from $1$ uniformly in $L$, global observables and full-slice distributions still feel the extent $L$: extensive covariances scale linearly in $L$, point-mass $\chi^2$ divergence starts at $2^L - 1$, and total-variation mixing exhibits an abrupt Aldous--Diaconis cutoff at $N_{\mathrm{cut}}(L) = \Theta(\ln L)$~\cite{aldous1986shuffling,diaconis1990ehrenfest}. Conversely, turning on spatial couplings, switching from free to periodic temporal boundaries, or allowing unbounded site disorder can destroy the uniform rate itself.
+
+\subsection{Distinct Role Within the \texorpdfstring{$\mathbb{Z}_2^L$}{Z2^L} Slice Program}
+
+To prevent duplication across the canonical AIRR.SCIENCE $\Z_2^L$ transfer-slice series, we delineate the exact mathematical boundary between the present work and its companion records:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \cite{eriksson2026_4x08} (\texttt{ARR-2026-4X084GVAYF87PB3F}) studies the \emph{coupled} ($\gamma > 0$) uniform-vacuum obstruction, closed-form $L=2$ spectral ordering, Doob $h$-transform, and graph-cut cat-state collapse ceiling.
+  \item \cite{eriksson2026_02yr} (\texttt{ARR-2026-02YRWX53DG9M3R0R}) establishes endpoint reflection positivity on the spatial $\Z_2$ slice.
+  \item \cite{eriksson2026_1a7w} (\texttt{ARR-2026-1A7WS4SDF0894BPS}) treats \emph{fixed-extent} Perron-fluctuation operator moduli, positive-definite zero-threshold decay, connected cancellation, and Harmonic-Mean Ostrowski congruence bounds.
+  \item \cite{eriksson2026_1a60,eriksson2026_2yde,eriksson2026_2tta} establish finite-extent strict positivity, Perron theory, and the transfer bridge.
+\end{itemize}
+The present paper (\texttt{ARR-2026-3EXXMXJD119J1R6R}, Version~2) is dedicated exclusively to the \emph{uniform-in-extent $L$ mechanism}: Kronecker-free all-$\beta$ induction on $L$, general two-factor Perron tensorization (covering coupled defects and inhomogeneous disorder), free-vs-periodic temporal boundary separation, exact rate-vs-prefactor and non-asymptotic two-sided mixing cutoff, uniform Weyl--Rayleigh additive perturbation stability, exact algebraic Onsager--Kaufman resolution of coupled finite-$L$ cells, and the five-mechanism counterexample taxonomy.
+
+\subsection{Complete Resolution of Version~1 Defects}
+
+Version~1 of \texttt{ARR-2026-3EXXMXJD119J1R6R} was archived following independent review due to six concrete mathematical, methodological, and presentation defects. Table~\ref{tab:v1-repairs} maps every Version~1 defect to its exact Version~2 resolution.
+
+\begin{table}[t]
+\centering
+\caption{Complete ledger of Version~1 defects and their Version~2 mathematical and engineering repairs.}
+\label{tab:v1-repairs}
+\footnotesize
+\begin{tabular}{@{}p{3.4cm}p{5.5cm}p{6.1cm}@{}}
+\toprule
+\textbf{Version~1 Defect} & \textbf{Diagnosis} & \textbf{Version~2 Repair (Section / Lean)} \\
+\midrule
+Missing core definitions & Single-bond kernel, $\specGap$, $\specRatio$, source weights, dressing, Gibbs laws, and temporal BCs omitted. & Fully self-contained definitions in Section~\ref{sec:core} (Defs.~\ref{def:slice}--\ref{def:gibbs}); zero external dependencies. \\
+Off-by-one extent exponent & Section~3 of v1 used $Z^L$ simultaneously for $u$ at extent $L+1$ and sub-vectors $p,m$ at extent $L$. & Corrected explicitly at $L \to L+1$ in Theorem~\ref{thm:site-split} (\lean{site\_split\_kernel\_normSq}). \\
+False unqualified Corollaries 5.3--5.4 & Omitted constant-weight hypothesis; literally false for coupled $L=2$ ferromagnetic rings. & Restored explicit hypothesis (Theorem~\ref{thm:free-gibbs}) and proved explicit refutation $\frac{64}{109} > \frac{1}{2}$ (CE-1, Section~\ref{sec:counterexamples}). \\
+Unstated $N=0$ domain \& implicit free BCs & Formula $2^L Z^{LN}$ fails for periodic temporal BCs where $Z^{\mathrm{per}}_{L,M} = (Z^M+D^M)^L$. & Stated $N \ge 0$ explicitly; proved exact periodic partition and strict antipodal excess (Theorem~\ref{thm:periodic}, CE-3). \\
+Conflated gate failure on $(0.1,1.0)$ \& poor prose & Joint formal+numerical gate failed at $L \le 12$ due to drift $3.5\times 10^{-2}$; ambiguous ``fabricated anyway'' wording. & Retracted ambiguous prose; decoupled Gate~A (formal) and Gate~B (coupled); resolved $(0.1,1.0) \to e^2\tanh 0.1 \approx 0.7365$ via $\kappa_{\mathrm{bp}} \approx 0.0723$ (Section~\ref{sec:onsager}). \\
+Inaccessible refs, bare SHA, narrow scope & Unnumbered legacy refs, no public repo URL, textbook 1D product scope only. & Canonical \texttt{airr.science} citations, public MIT repo + green CI, 56 Lean~4.36.0 theorems across 4 new pillars. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Standalone Definitions and All-\texorpdfstring{$\beta$}{beta} Uniform Spectral Modulus}
+\label{sec:core}
+
+All algebraic theorems in this paper hold over an arbitrary ordered field $F$ (axiomatized in \lean{RateCore.lean} with concrete rational model \lean{instOrderedFieldQ}); for physical interpretation one sets $F = \R$ and $p = e^\beta, q = e^{-\beta}$ with $\beta \in \R$.
+
+\begin{definition}[Configuration Space, Single-Bond Kernel, and Decoupled Slice Kernel]
+\label{def:slice}
+For spatial extent $L \in \N$, identify $\Omega_L = \{0,1\}^L$ with $\{0,1,\dots,2^L-1\}$ via binary expansion $\sigma = \sum_{j=0}^{L-1} \sigma_j 2^j$ ($\sigma_j \in \{0,1\}$), with Hamming distance $d_H(\sigma,\tau) = \sum_{j=0}^{L-1} \mathbf{1}_{\sigma_j \neq \tau_j}$ and spin coordinates $s_j(\sigma) = 1 - 2\sigma_j \in \{+1,-1\}$. Given positive temporal bond weights $p, q > 0$, define the single-site partition sum $Z = p + q > 0$, difference $D = p - q$, signed ratio $r = D/Z$, and single-bond symmetric matrix
+\[
+  K_1(p,q) = \begin{pmatrix} p & q \\ q & p \end{pmatrix}.
+\]
+The \emph{decoupled $L$-site transfer kernel} $K_L = K_L(p,q) \in F^{2^L \times 2^L}$ is defined recursively by $K_0(0,0) = 1$ and, for $\sigma,\tau \in \{0,\dots,2^{L+1}-1\}$ split by most significant bit $\sigma = b 2^L + \sigma'$, $\tau = c 2^L + \tau'$ ($b,c \in \{0,1\}$, $\sigma',\tau' < 2^L$),
+\[
+  K_{L+1}(b 2^L + \sigma',\, c 2^L + \tau') = (K_1)_{b,c}\, K_L(\sigma',\tau').
+\]
+\end{definition}
+
+\begin{definition}[Inner Product, Fluctuation Subspace, $\specGap$, and $\specRatio$]
+\label{def:specgap}
+On $F^{2^L}$ equipped with the standard inner product $\langle u, v\rangle = \sum_{\sigma < 2^L} u(\sigma) v(\sigma)$ and squared norm $\|u\|_2^2 = \langle u,u\rangle$, let $\one \in F^{2^L}$ denote the constant vector $\one(\sigma) = 1$ and let $\one^\perp = \{u \in F^{2^L} : \sum_{\sigma < 2^L} u(\sigma) = 0\}$ denote the uniform-equilibrium fluctuation subspace. For a symmetric kernel $K$ with positive Perron eigenpair $(K\phi = \lambda_1 \phi, \lambda_1 > 0)$, the \emph{Perron-fluctuation operator modulus} (referred to as $\specGap(K)$ when scaled by $\lambda_1$) and \emph{dimensionless spectral ratio} are
+\[
+  \specGap(K) \coloneqq \sup_{\substack{u \perp \phi \\ u \neq 0}} \frac{\|K u\|_2}{\|u\|_2},
+  \qquad
+  \specRatio(K) \coloneqq \frac{\specGap(K)}{\lambda_1} = \sup_{\substack{u \perp \phi \\ u \neq 0}} \frac{\|K u\|_2}{\lambda_1 \|u\|_2}.
+\]
+(Note that $\specRatio(K) \in [0,1]$ is the contraction modulus, so the additive spectral gap is $1 - \specRatio(K)$.)
+\end{definition}
+
+\begin{definition}[Source Weight, Observable Dressing, and Free vs.\ Periodic Gibbs Expectations]
+\label{def:gibbs}
+Given a positive spatial source weight $w : \Omega_L \to F_{>0}$, the symmetric \emph{spatially weighted transfer kernel} is $(K_{L,w})_{\sigma,\tau} = \sqrt{w(\sigma)}\, K_L(\sigma,\tau)\, \sqrt{w(\tau)}$, with \emph{dressed observable} $\tilde{A}(\sigma) = \sqrt{w(\sigma)}\, A(\sigma)$ (when $w \equiv c > 0$ is constant, the dressing factor cancels identically in expectations and $K_{L,w} = c K_L$). For temporal separation $N \in \N$ ($N \ge 0$, with $K_L^0 = I_{2^L}$), the \emph{free-boundary} (open temporal chain of $N$ bonds, $N+1$ slices) partition function and two-time expectation are
+\[
+  Z^{\mathrm{free}}_{L,N} \coloneqq \langle \one, K_L^N \one \rangle,
+  \qquad
+  \E^{\mathrm{free}}_{L,N}[A(X_0) B(X_N)] \coloneqq \frac{\langle A, K_L^N B\rangle}{Z^{\mathrm{free}}_{L,N}}.
+\]
+For a \emph{periodic} temporal loop of length $M = t_1 + t_2$ ($t_1, t_2 \ge 1$), the partition function and two-time expectation are
+\[
+  Z^{\mathrm{per}}_{L,M} \coloneqq \Tr(K_L^M),
+  \qquad
+  \E^{\mathrm{per}}_{L,M}[A(X_0) B(X_{t_1})] \coloneqq \frac{\Tr\bigl(\operatorname{diag}(A) K_L^{t_1} \operatorname{diag}(B) K_L^{t_2}\bigr)}{Z^{\mathrm{per}}_{L,M}}.
+\]
+\end{definition}
+
+\begin{theorem}[Hamming Identity, Symmetry, and Uniform Eigenpair; \lean{decKer\_eq\_hamming}, \lean{decKer\_rowSum}]
+\label{thm:hamming}
+For all $L \in \N$, all $p,q \in F$, and all $\sigma,\tau < 2^L$:
+\[
+  K_L(\sigma,\tau) = p^{L - d_H(\sigma,\tau)} q^{d_H(\sigma,\tau)},
+  \qquad
+  K_L(\sigma,\tau) = K_L(\tau,\sigma),
+  \qquad
+  (K_L \one)(\sigma) = Z^L.
+\]
+\end{theorem}
+
+\begin{theorem}[Corrected Site-Splitting Identities at $L \to L+1$; \lean{site\_split\_normSq}, \lean{site\_split\_sum\_even}, \lean{site\_split\_kernel\_normSq}]
+\label{thm:site-split}
+For any $L \in \N$ and any vector $u \in F^{2^{L+1}}$, split $u$ into lower and upper halves $u_0(\sigma') = u(\sigma')$ and $u_1(\sigma') = u(2^L + \sigma')$ ($\sigma' < 2^L$), and form the even and odd combinations $s_+(\sigma') = u_0(\sigma') + u_1(\sigma')$ and $s_-(\sigma') = u_0(\sigma') - u_1(\sigma')$. Then:
+\begin{align}
+  2\,\|u\|_2^2 &= \|s_+\|_2^2 + \|s_-\|_2^2, \label{eq:split-norm}\\
+  \sum_{\sigma < 2^{L+1}} u(\sigma) &= \sum_{\sigma' < 2^L} s_+(\sigma'), \label{eq:split-sum}\\
+  2\,\|K_{L+1} u\|_2^2 &= Z^2 \|K_L s_+\|_2^2 + D^2 \|K_L s_-\|_2^2. \label{eq:split-ker}
+\end{align}
+\end{theorem}
+\begin{proof}
+For each $\sigma' < 2^L$, expanding $(K_{L+1} u)(\sigma') = p (K_L u_0)(\sigma') + q (K_L u_1)(\sigma')$ and $(K_{L+1} u)(2^L+\sigma') = q (K_L u_0)(\sigma') + p (K_L u_1)(\sigma')$ gives $(K_{L+1}u)(\sigma') + (K_{L+1}u)(2^L+\sigma') = Z (K_L s_+)(\sigma')$ and $(K_{L+1}u)(\sigma') - (K_{L+1}u)(2^L+\sigma') = D (K_L s_-)(\sigma')$. Applying the parallelogram identity $2(a^2+b^2) = (a+b)^2 + (a-b)^2$ pointwise and summing over $\sigma' < 2^L$ yields~\eqref{eq:split-norm} and~\eqref{eq:split-ker}; grouping pairs gives~\eqref{eq:split-sum}.
+\end{proof}
+
+\begin{remark}[Repair of Version~1's Off-by-One Exponent Error]
+Version~1 wrote $Z^L$ on both sides of the induction step when relating $\|K_{L+1}u\|_2^2$ to $\|K_L s_+\|_2^2$ and $\|K_L s_-\|_2^2$. Equation~\eqref{eq:split-ker} exhibits the exact factor $Z^2$ multiplying $\|K_L s_+\|_2^2 \le D^2 Z^{2(L-1)} \|s_+\|_2^2$ and $D^2$ multiplying $\|K_L s_-\|_2^2 \le Z^{2L} \|s_-\|_2^2$ (via Schur's test on $K_L$ without needing $s_- \in \one^\perp$), producing the common prefactor $D^2 Z^{2L}$ at extent $L+1$.
+\end{remark}
+
+\begin{theorem}[All-$\beta$ Uniform-in-Extent Spectral Modulus and Exact Attainment; \lean{decKer\_fluct\_bound\_all\_L}, \lean{decKer\_fluct\_ratio\_form}, \lean{decKer\_specGap\_exact\_all\_beta}]
+\label{thm:uniform-modulus}
+Let $p, q > 0$ (arbitrary sign of $D = p - q$, covering $\beta > 0$, $\beta = 0$, and $\beta < 0$).
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{(Degenerate $L=0$ case; \lean{decKer\_fluct\_bound\_zero}):} If $u \in F^1$ satisfies $\sum_{\sigma < 1} u(\sigma) = 0$, then $u = 0$ and $\|K_0 u\|_2^2 = 0$.
+  \item \emph{(Uniform bound for all $L \ge 1$):} For every $L \ge 1$ and every $u \in F^{2^L}$ with $\sum_{\sigma < 2^L} u(\sigma) = 0$,
+  \[
+    \|K_L u\|_2^2 \le D^2 Z^{2(L-1)} \|u\|_2^2 = \left(\frac{D}{Z}\right)^2 Z^{2L} \|u\|_2^2.
+  \]
+  \item \emph{(Exact single-site attainment):} For every $L = k+1 \ge 1$, the top-site spin $v(\sigma) = s_k(\sigma) \in \{+1,-1\}$ satisfies $v \in \one^\perp$, $\|v\|_2^2 = 2^L$, and $K_L v = (D Z^k)\, v$, hence
+  \[
+    \specGap(K_L) = |D|\, Z^{L-1},
+    \qquad
+    \specRatio(K_L) = \left|\frac{p-q}{p+q}\right| = |\tanh\beta|,
+  \]
+  strictly independent of the spatial extent $L \ge 1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We proceed by induction on $L \ge 1$. For $L = 1$, $u(0)+u(1) = 0$ gives $s_+ = 0$, so~\eqref{eq:split-ker} yields $2\|K_1 u\|_2^2 = D^2 (2\|u\|_2^2)$, i.e., $\|K_1 u\|_2^2 = D^2 \|u\|_2^2$. Assuming the claim at extent $L \ge 1$, let $u \in F^{2^{L+1}}$ satisfy $\sum u = 0$. By~\eqref{eq:split-sum}, $s_+ \in \one^\perp$ on $\Omega_L$, so the induction hypothesis gives $\|K_L s_+\|_2^2 \le D^2 Z^{2(L-1)} \|s_+\|_2^2$. For $s_-$ (which need not have zero mean), the symmetric Schur test (\lean{schur\_test\_sq}) with row sum $Z^L$ gives $\|K_L s_-\|_2^2 \le Z^{2L}\|s_-\|_2^2$. Substituting both into~\eqref{eq:split-ker} and using~\eqref{eq:split-norm}:
+\[
+  2\|K_{L+1} u\|_2^2 \le Z^2\bigl(D^2 Z^{2(L-1)} \|s_+\|_2^2\bigr) + D^2\bigl(Z^{2L} \|s_-\|_2^2\bigr)
+  = D^2 Z^{2L}\bigl(\|s_+\|_2^2 + \|s_-\|_2^2\bigr) = 2 D^2 Z^{2L} \|u\|_2^2.
+\]
+Canceling $2 > 0$ completes the induction. Direct evaluation on $s_k$ gives $(K_{k+1} s_k)(b 2^k + \sigma') = (p-q)s_k(b 2^k + \sigma') Z^k$, confirming exact attainment for every sign of $D$.
+\end{proof}
+
+\section{General Two-Factor Perron Tensorization and Temporal Boundary Separation}
+\label{sec:tensor}
+
+The induction in Theorem~\ref{thm:uniform-modulus} is a special case of a much broader structural principle: tensorization preserves the \emph{maximum} of factor spectral moduli without requiring diagonalization or spectral theorems.
+
+\begin{theorem}[General Two-Factor Perron Tensorization; \lean{kron\_perron\_eigen}, \lean{kron\_fluct\_bound}, \lean{kron\_fluct\_attained\_left}, \lean{kron\_fluct\_attained\_right}]
+\label{thm:kron}
+Let $A \in F^{n_1 \times n_1}$ and $B \in F^{n_2 \times n_2}$ be symmetric matrices with nonzero Perron eigenvectors $\phi_A, \phi_B$ and positive eigenvalues $\lambda_A, \lambda_B > 0$ ($A\phi_A = \lambda_A\phi_A$, $B\phi_B = \lambda_B\phi_B$). Suppose there exist $\rho_A, \rho_B \ge 0$ such that
+\[
+  \|A u\|_2^2 \le (\rho_A \lambda_A)^2 \|u\|_2^2 \quad (\forall u \perp \phi_A),
+  \qquad
+  \|B v\|_2^2 \le (\rho_B \lambda_B)^2 \|v\|_2^2 \quad (\forall v \perp \phi_B),
+\]
+and let $\rho_{\max} \ge \max(\rho_A, \rho_B)$ with $\rho_A, \rho_B \le 1$. Define $(A \otimes B)_{i n_2 + j,\, i' n_2 + j'} = A_{i,i'} B_{j,j'}$ and $(\phi_A \otimes \phi_B)_{i n_2 + j} = \phi_A(i)\phi_B(j)$. Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item $(A \otimes B)(\phi_A \otimes \phi_B) = (\lambda_A \lambda_B)(\phi_A \otimes \phi_B)$.
+  \item For every $w \in F^{n_1 n_2}$ orthogonal to $\phi_A \otimes \phi_B$,
+  \[
+    \|(A \otimes B) w\|_2^2 \le (\rho_{\max} \lambda_A \lambda_B)^2 \|w\|_2^2.
+  \]
+  \item If $A u_0 = \mu_A u_0$ ($u_0 \perp \phi_A$) and $B v_0 = \mu_B v_0$ ($v_0 \perp \phi_B$), then $u_0 \otimes \phi_B$ and $\phi_A \otimes v_0$ are orthogonal to $\phi_A \otimes \phi_B$ with eigenvalues $\mu_A \lambda_B$ and $\lambda_A \mu_B$, establishing the exact formula
+  \[
+    \specRatio(A \otimes B) = \max\bigl(\specRatio(A),\, \specRatio(B)\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Viewing $w \in F^{n_1 n_2}$ as an $n_1 \times n_2$ array $W_{i,j}$, decompose $W$ into three mutually orthogonal blocks using projections onto $\phi_A$ and $\phi_B$:
+\[
+  W = W_{\parallel,\perp} + W_{\perp,\parallel} + W_{\perp,\perp},
+\]
+where the $(\parallel,\parallel)$ component vanishes identically because $\langle W, \phi_A \otimes \phi_B\rangle = 0$. Specifically, letting $P_A u = \frac{\langle \phi_A, u\rangle}{\|\phi_A\|_2^2}\phi_A$ and $Q_A = I - P_A$ (and likewise $P_B, Q_B$), each of the three subspaces $(P_A \otimes Q_B)$, $(Q_A \otimes P_B)$, $(Q_A \otimes Q_B)$ is invariant under $A \otimes B$ and remains pairwise orthogonal after applying $A \otimes B$ because $A$ and $B$ are symmetric. Computing the norm on each block gives:
+\begin{align*}
+  \|(A\otimes B) W_{\parallel,\perp}\|_2^2 &\le \lambda_A^2 (\rho_B \lambda_B)^2 \|W_{\parallel,\perp}\|_2^2 \le (\rho_{\max}\lambda_A\lambda_B)^2 \|W_{\parallel,\perp}\|_2^2,\\
+  \|(A\otimes B) W_{\perp,\parallel}\|_2^2 &\le (\rho_A \lambda_A)^2 \lambda_B^2 \|W_{\perp,\parallel}\|_2^2 \le (\rho_{\max}\lambda_A\lambda_B)^2 \|W_{\perp,\parallel}\|_2^2,\\
+  \|(A\otimes B) W_{\perp,\perp}\|_2^2 &\le (\rho_A \lambda_A)^2 (\rho_B \lambda_B)^2 \|W_{\perp,\perp}\|_2^2 \le (\rho_{\max}\lambda_A\lambda_B)^2 \|W_{\perp,\perp}\|_2^2,
+\end{align*}
+using $\rho_A \rho_B \le \rho_{\max}$ since $\rho_A, \rho_B \le 1$. Summing the three orthogonal squared norms proves (2). Direct multiplication yields (1) and (3).
+\end{proof}
+
+Theorem~\ref{thm:kron} immediately yields two physically substantive extensions beyond homogeneous decoupled chains:
+
+\begin{corollary}[Arbitrary Localized Coupled Defect + Decoupled Bath; \lean{defect\_extension\_uniform\_rate}]
+\label{cor:defect}
+Let $A_{\mathrm{def}} \in F^{n_1 \times n_1}$ be any symmetric coupled defect transfer kernel (of arbitrary internal dimension $n_1$ and arbitrary intra-defect interaction graph) with positive Perron eigenpair $(\phi_{\mathrm{def}}, \lambda_{\mathrm{def}})$ and spectral modulus $\rho_{\mathrm{def}} \in [0,1)$. Then attaching $L \ge 1$ decoupled $\Z_2$ bath sites yields $A_{\mathrm{def}} \otimes K_L(p,q)$ with strictly uniform-in-$L$ fluctuation modulus
+\[
+  \specRatio\bigl(A_{\mathrm{def}} \otimes K_L(p,q)\bigr) = \max\bigl(\rho_{\mathrm{def}},\, |\tanh\beta|\bigr) < 1 \qquad (\forall L \ge 1).
+\]
+\end{corollary}
+
+\begin{theorem}[Bounded Inhomogeneous Temporal Disorder; \lean{inhom\_decKer\_fluct\_bound}]
+\label{thm:inhom}
+Let $(p_j, q_j)_{j=0}^{L-1}$ be site-dependent positive temporal couplings with $Z_j = p_j + q_j$, $D_j = p_j - q_j$, and uniform local bound $(D_j/Z_j)^2 \le \rho_{\max}^2 \le 1$ for all $0 \le j < L$. Then the inhomogeneous decoupled kernel $K_L^{\mathrm{inhom}}(\sigma,\tau) = \prod_{j=0}^{L-1} (K_1(p_j,q_j))_{\sigma_j,\tau_j}$ satisfies
+\[
+  \|K_L^{\mathrm{inhom}} u\|_2^2 \le \rho_{\max}^2 \Bigl(\prod_{j=0}^{L-1} Z_j\Bigr)^2 \|u\|_2^2 \qquad (\forall u \in \one^\perp,\ \forall L \ge 1).
+\]
+\end{theorem}
+Notice that the uniform upper bound $\rho_{\max} < 1$ in Theorem~\ref{thm:inhom} is strictly necessary: Counterexample~CE-4 (Section~\ref{sec:counterexamples}) shows that unbounded inhomogeneous couplings at $\gamma = 0$ drive $\specRatio \to 1$ as $L \to \infty$.
+
+\subsection{Free vs.\ Periodic Temporal Boundary Separation}
+
+Next we repair Version~1's Theorems~5.2--5.4 by stating the exact domain $N \ge 0$, restoring the load-bearing constant-weight hypothesis, and proving why periodic temporal boundaries strictly violate the free-boundary decay bound.
+
+\begin{theorem}[Exact Free-Boundary Partition and Threshold-Free Uniform Covariance Decay; \lean{decKer\_pow\_fluct\_bound}, \lean{free\_partition\_exact}, \lean{free\_gibbs\_cov\_uniform\_all\_N}, \lean{free\_gibbs\_bounded\_uniform\_all\_N}]
+\label{thm:free-gibbs}
+Assume constant spatial source weight $w \equiv c > 0$ (equivalently $\gamma = 0$). For all $p,q > 0$, all $L \ge 1$, all $N \in \N$ ($N \ge 0$, zero threshold), and all observables $A, B : \Omega_L \to F$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item $Z^{\mathrm{free}}_{L,N} = \langle \one, K_L^N \one\rangle = 2^L Z^{LN}$.
+  \item $\|K_L^N u\|_2^2 \le (D/Z)^{2N} Z^{2LN} \|u\|_2^2$ for every $u \in \one^\perp$.
+  \item Letting $\bar{A} = 2^{-L}\sum_\sigma A(\sigma)$ and $\Var_{\pi_L}(A) = 2^{-L}\|A - \bar{A}\one\|_2^2$,
+  \[
+    \bigl(\Cov^{\mathrm{free}}_{L,N}(A(X_0), B(X_N))\bigr)^2
+    \le \left(\frac{D}{Z}\right)^{2N} \Var_{\pi_L}(A)\,\Var_{\pi_L}(B).
+  \]
+  \item In particular, if $|A(\sigma)| \le M_A$ and $|B(\sigma)| \le M_B$ pointwise (e.g., mean-zero observables bounded by $1$), then $|\Cov^{\mathrm{free}}_{L,N}(A(X_0), B(X_N))| \le |\tanh\beta|^N M_A M_B$, uniformly in $L \ge 1$ and $N \ge 0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $K_L \one = Z^L \one$, induction on $N$ gives $K_L^N \one = Z^{LN}\one$, hence $Z^{\mathrm{free}}_{L,N} = 2^L Z^{LN}$, and $K_L$ preserves $\one^\perp$ by symmetry, giving (2) by iterating Theorem~\ref{thm:uniform-modulus}. Writing $A_c = A - \bar{A}\one \in \one^\perp$ and $B_c = B - \bar{B}\one \in \one^\perp$, we have $\Cov^{\mathrm{free}}_{L,N}(A,B) = (2^L Z^{LN})^{-1}\langle A_c, K_L^N B_c\rangle$. Applying Cauchy--Schwarz and (2) yields (3), and $\Var_{\pi_L}(A) \le M_A^2$ gives (4).
+\end{proof}
+
+\begin{theorem}[Exact Periodic Temporal Boundary Partition and Strict Excess Over Free Boundaries; \lean{periodic\_partition\_exact}, \lean{periodic\_single\_bond\_num\_exact}, \lean{periodic\_exceeds\_free\_strict}]
+\label{thm:periodic}
+On a periodic temporal loop of length $M = t_1 + t_2$ ($t_1, t_2 \ge 1$) at $\gamma = 0$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item The exact periodic partition function is
+  \[
+    Z^{\mathrm{per}}_{L,M} = \Tr(K_L^M) = (Z^M + D^M)^L,
+  \]
+  which strictly exceeds $2^L Z^{LM}$ whenever $D > 0$ (and differs whenever $D \neq 0$ and $M$ is even).
+  \item For any single-site spin $s_j$, the exact periodic two-time correlation is
+  \[
+    \E^{\mathrm{per}}_{L,M}\bigl[s_j(X_0)\,s_j(X_{t_1})\bigr] = \frac{r^{t_1} + r^{t_2}}{1 + r^{t_1 + t_2}},
+  \]
+  independent of $L \ge 1$.
+  \item Whenever $0 < r < 1$ ($\beta > 0$) and $t_1, t_2 \ge 1$, the periodic correlation strictly exceeds the free-boundary decay $r^{t_1}$:
+  \[
+    \frac{r^{t_1} + r^{t_2}}{1 + r^{t_1+t_2}} - r^{t_1} = \frac{r^{t_2}(1 - r^{2 t_1})}{1 + r^{t_1+t_2}} > 0.
+  \]
+\end{enumerate}
+\end{theorem}
+Theorem~\ref{thm:periodic} resolves a key objection against Version~1: the open-chain formula $Z_{L,N} = 2^L Z^{LN}$ and bound $r^{t_1}$ hold specifically for \emph{free} temporal boundaries, whereas a periodic loop adds a second wrap-around geodesic of length $t_2$ that lifts the antipodal correlation ($t_1 = t_2 = m$) to $\frac{2 r^m}{1 + r^{2m}} \in (r^m, 2 r^m)$ (Counterexample~CE-3).
+
+\section{Rate-vs-Prefactor Separation and Non-Asymptotic Mixing Cutoff}
+\label{sec:cutoff}
+
+Even when the spectral contraction rate $|\tanh\beta|$ is completely independent of $L$, the spatial extent $L$ governs both observable prefactors and global distributional mixing. We establish these laws non-asymptotically via Walsh--Hadamard characters.
+
+\begin{theorem}[Walsh--Hadamard Diagonalization and $k$-Body Contraction; \lean{walshChar\_eigen}, \lean{walshChar\_orth}, \lean{k\_body\_walsh\_contraction}]
+\label{thm:walsh}
+For each subset mask $S \in \{0,\dots,2^L-1\}$ with Hamming weight $|S| = \operatorname{popcount}(S)$, define the Walsh character $\chi_S(\sigma) = (-1)^{\operatorname{popcount}(S \wedge \sigma)}$. Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item $K_L \chi_S = D^{|S|} Z^{L-|S|} \chi_S$ and $\langle \chi_S, \chi_T\rangle = 2^L \delta_{S,T}$.
+  \item For every $S$ with $|S| = k$ and every $N \in \N$,
+  \[
+    \E^{\mathrm{free}}_{L,N}\bigl[\chi_S(X_0)\,\chi_S(X_N)\bigr] = r^{kN} = (\tanh\beta)^{kN}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Rate-vs-Prefactor Separation; \lean{extensive\_mag\_corr\_exact}, \lean{intensive\_mag\_corr\_exact}]
+\label{thm:prefactor}
+Let $M_L(\sigma) = \sum_{j=0}^{L-1} s_j(\sigma)$ be the extensive magnetization and $m_L(\sigma) = \frac{1}{L} M_L(\sigma)$ the intensive magnetization. For all $p,q > 0$, $L \ge 1$, and $N \ge 0$:
+\[
+  \E^{\mathrm{free}}_{L,N}\bigl[M_L(X_0) M_L(X_N)\bigr] = L\, r^N,
+  \qquad
+  \E^{\mathrm{free}}_{L,N}\bigl[m_L(X_0) m_L(X_N)\bigr] = \frac{1}{L}\, r^N.
+\]
+\end{theorem}
+Thus $M_L$, $s_j$, and $m_L$ all share the exact $L$-independent decay rate $r^N$, yet their amplitudes scale as $\Theta(L)$, $\Theta(1)$, and $\Theta(L^{-1})$ respectively.
+
+Now let $\mu_{L,N}(\sigma) = Z^{-LN} K_L^N(0,\sigma) = \prod_{j=0}^{L-1} \frac{1 + r^N s_j(\sigma)}{2}$ be the distribution after $N$ steps started from the point mass $\delta_0$ (all spins $+1$), and let $\pi_L(\sigma) = 2^{-L}$ be the uniform stationary measure.
+
+\begin{theorem}[Exact Point-Mass $\chi^2$ Divergence and Two-Sided Algebraic Cutoff; \lean{point\_mass\_chi2\_exact}, \lean{chi2\_two\_sided\_cutoff}]
+\label{thm:chi2}
+For all $L \ge 1$, $N \ge 0$, and $r = D/Z \in (-1,1)$:
+\begin{equation}
+  \chi^2(\mu_{L,N}, \pi_L) \coloneqq 2^L \sum_{\sigma < 2^L} \bigl(\mu_{L,N}(\sigma) - 2^{-L}\bigr)^2
+  = (1 + r^{2N})^L - 1.
+  \label{eq:chi2-exact}
+\end{equation}
+Moreover, letting $\Lambda = L r^{2N}$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{(Unconditional lower bound):} $\chi^2(\mu_{L,N}, \pi_L) \ge \Lambda$ for all $L \ge 1$ and $N \ge 0$.
+  \item \emph{(Algebraic upper bound):} Whenever $\Lambda < 1$,
+  \[
+    \chi^2(\mu_{L,N}, \pi_L) \le \frac{\Lambda}{1 - \Lambda}.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Walsh Parseval identity (Theorem~\ref{thm:walsh}), $\mu_{L,N} = 2^{-L}\sum_{S} r^{|S|N} \chi_S$, so $\chi^2(\mu_{L,N},\pi_L) = \sum_{S \neq 0} r^{2|S|N} = (1+r^{2N})^L - 1$. The lower bound is Bernoulli's inequality (\lean{bernoulli\_one\_add\_ge}). For the upper bound, induction on $L$ proves $(1+x)^L(1 - L x) \le 1$ whenever $x \ge 0$ and $L x < 1$ (\lean{one\_add\_pow\_mul\_one\_sub\_le}), which rearranges immediately to $(1+x)^L - 1 \le \frac{Lx}{1-Lx}$ (\lean{one\_add\_pow\_sub\_one\_le}).
+\end{proof}
+
+\begin{theorem}[Non-Asymptotic Two-Sided Total-Variation Cutoff Window; \lean{tv\_upper\_cutoff\_window}, \lean{tv\_lower\_chebyshev\_cutoff}, \lean{hellinger\_single\_site\_bound}]
+\label{thm:tv-cutoff}
+Let $\dTV(\mu_{L,N},\pi_L) = \frac{1}{2}\sum_{\sigma < 2^L} |\mu_{L,N}(\sigma) - 2^{-L}|$ and $\Lambda = L r^{2N}$ with $r \in (0,1)$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{(Upper cutoff window):} Whenever $\Lambda < 1$,
+  \[
+    \dTV(\mu_{L,N}, \pi_L)^2 \le \frac{1}{4}\,\chi^2(\mu_{L,N},\pi_L) \le \frac{\Lambda}{4(1 - \Lambda)}.
+  \]
+  \item \emph{(Lower Chebyshev cutoff window):} Consider the magnetization threshold event $E = \{\sigma \in \Omega_L : M_L(\sigma) > \frac{1}{2} L r^N\}$. Under $\mu_{L,N}$, $\E_{\mu_{L,N}}[M_L] = L r^N$ and $\Var_{\mu_{L,N}}(M_L) = L(1 - r^{2N})$; under $\pi_L$, $\E_{\pi_L}[M_L] = 0$ and $\Var_{\pi_L}(M_L) = L$. By Chebyshev's inequality applied to both measures,
+  \[
+    \dTV(\mu_{L,N},\pi_L) \ge \mu_{L,N}(E) - \pi_L(E) \ge 1 - \frac{4(1 - r^{2N}) + 4}{\Lambda} = 1 - \frac{8 - 4 r^{2N}}{L r^{2N}}.
+  \]
+  \item \emph{(Exact cutoff time and window width):} Writing $N = N_{\mathrm{cut}}(L) + c$ with $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/r)}$, we have $\Lambda = r^{2c}$. Hence for every fixed $c > 0$, $\dTV \le \frac{1}{2}\sqrt{\frac{r^{2c}}{1-r^{2c}}} \to 0$ as $c \to +\infty$, while for every fixed $c < 0$, $\dTV \ge 1 - 8 r^{2|c|} \to 1$ as $c \to -\infty$: global total-variation mixing exhibits an $O(1)$-width cutoff centered at $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln(1/|\tanh\beta|)}$, even though the spectral ratio $|\tanh\beta|$ has zero $L$-dependence.
+\end{enumerate}
+\end{theorem}
+
+Figure~\ref{fig:cutoff} illustrates this sharp separation between the $L$-independent local decay curve $|\tanh\beta|^N$ and the $L$-shifting global total-variation cutoff, together with the exact $L$-scaling of the four amplitude families at fixed $N = 4$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_cutoff_and_prefactor.pdf}
+  \caption{\textbf{Rate without extent vs.\ global mixing cutoff.} (a) Exact binomial total-variation distance $\dTV(\mu_{L,N},\pi_L)$ (computed in exact rational arithmetic) at $\tanh\beta = 1/2$ across $L \in \{8,32,128,512\}$, showing the Aldous--Diaconis cutoff at $N_{\mathrm{cut}}(L) = \frac{\ln L}{2\ln 2}$ (vertical dotted lines), the $L$-independent local correlation $2^{-N}$ (dashed black), and our non-asymptotic Lean-verified upper/lower window (Theorem~\ref{thm:tv-cutoff}) for $L=128$ (shaded). (b) Exact amplitude scaling across $L \in [1,256]$ at fixed $N=4$: identical decay rate $2^{-4}$ paired with $\Theta(L)$, $\Theta(1)$, $\Theta(L^{-1})$, and $\sqrt{(1+r^{2N})^L-1}$ prefactors.}
+  \label{fig:cutoff}
+\end{figure}
+
+\section{Uniform Weyl--Rayleigh Stability and Exact Onsager--Kaufman Resolution}
+\label{sec:perturb}
+
+A natural question raised by Version~1's reviewers is what survives when perturbations or spatial couplings are turned on. We establish two complementary answers: a \emph{uniform-in-$L$ additive stability theorem} for norm-bounded perturbations, and an \emph{exact algebraic Onsager--Kaufman analysis} for fixed-$\gamma$ periodic 2D Ising coupling that resolves Version~1's undecided cell.
+
+\subsection{Weyl--Rayleigh Uniform Additive Stability Envelope}
+
+\begin{theorem}[Global Lower Quadratic Bound and Weyl--Rayleigh Uniform Additive Stability; \lean{decKer\_quadForm\_lower\_all\_beta}, \lean{weyl\_top\_rayleigh\_lower}, \lean{weyl\_subleading\_upper}, \lean{weyl\_additive\_stability\_envelope}]
+\label{thm:weyl}
+Let $p,q > 0$, $\rho = |D|/Z = |\tanh\beta| \in [0,1)$, and $L \ge 1$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{(All-$\beta$ global lower quadratic bound):} For every $u \in F^{2^L}$ (with no orthogonality assumption),
+  \[
+    \langle u, K_L u\rangle \ge -\rho\, Z^L \|u\|_2^2.
+  \]
+  \item \emph{(Top Rayleigh lower bound):} If $E \in F^{2^L \times 2^L}$ satisfies $\|E u\|_2 \le \varepsilon Z^L \|u\|_2$ ($\varepsilon \ge 0$), then $\langle \one, (K_L + E)\one\rangle \ge (1 - \varepsilon) Z^L \|\one\|_2^2$.
+  \item \emph{(Uniform-in-$L$ spectral-ratio stability envelope):} Assume $0 \le \varepsilon < \frac{1 - \rho}{2}$ (equivalently $\rho + 2\varepsilon < 1$). Let $v_1, v_2 \in F^{2^L}$ be any two nonzero orthogonal eigenvectors of $K = K_L + E$ with eigenvalues $\lambda_2 \le \lambda_1$ and $\lambda_1 \ge (1-\varepsilon) Z^L$. Then, uniformly for \emph{all} $L \ge 1$,
+  \[
+    \frac{|\lambda_2|}{\lambda_1} \le \frac{\rho + \varepsilon}{1 - \varepsilon} < 1.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (1), decompose $u = u_0 + u_\perp$ with $u_0 \in \operatorname{span}(\one)$ and $u_\perp \in \one^\perp$. By symmetry, $\langle u, K_L u\rangle = Z^L\|u_0\|_2^2 + \langle u_\perp, K_L u_\perp\rangle \ge -\rho Z^L \|u_0\|_2^2 - \rho Z^L \|u_\perp\|_2^2 = -\rho Z^L \|u\|_2^2$. For (3), the upper bound $\lambda_2 \le (\rho+\varepsilon)Z^L$ requires zero spectral theorem: pick a nonzero $u = a v_1 + b v_2 \in \operatorname{span}(v_1,v_2) \cap \one^\perp$ (explicitly $(a,b) = (1,0)$ if $\sum v_1 = 0$, else $(a,b) = (\sum v_2, -\sum v_1)$). Then $\lambda_2 \|u\|_2^2 \le \langle u, K u\rangle = \langle u, K_L u\rangle + \langle u, E u\rangle \le (\rho + \varepsilon) Z^L \|u\|_2^2$. For the lower bound, apply (1) and the norm bound on $E$ directly to $v_2$: $\lambda_2 \|v_2\|_2^2 = \langle v_2, K_L v_2\rangle + \langle v_2, E v_2\rangle \ge -(\rho+\varepsilon) Z^L \|v_2\|_2^2$. Combining $|\lambda_2| \le (\rho+\varepsilon)Z^L$ with $\lambda_1 \ge (1-\varepsilon)Z^L > 0$ yields $|\lambda_2|/\lambda_1 \le (\rho+\varepsilon)/(1-\varepsilon) < 1$ whenever $\rho + 2\varepsilon < 1$.
+\end{proof}
+
+\begin{remark}[Perturbative Scope Boundary]
+Theorem~\ref{thm:weyl} is uniform in $L$ for additive perturbations whose operator norm scales at most as $\varepsilon Z^L$ (including fixed-rank/localized perturbations or weak extensive couplings $\gamma = O(1/L)$). By contrast, a fixed-$\gamma$ periodic Ising spatial weight $V_2(\sigma) = \exp(\gamma\sum_{j=0}^{L-1} s_j s_{j+1})$ induces a multiplicative perturbation whose relative operator-norm deviation grows exponentially as $e^{\gamma L} - 1$. That regime lies outside additive Weyl stability and is governed instead by the Onsager--Kaufman dispersion below.
+\end{remark}
+
+\subsection{Exact Algebraic Onsager--Kaufman Duality and Resolution of Version~1's Coupled Cells}
+\label{sec:onsager}
+
+Consider the symmetric periodic 2D Ising transfer matrix $V_L(\beta,\gamma) = V_2^{1/2} K_L(e^\beta, e^{-\beta}) V_2^{1/2}$ with horizontal coupling $\gamma \ge 0$ and vertical (temporal) coupling $\beta > 0$~\cite{onsager1944crystal,kaufman1949crystal,baxter1982exactly}. In exponential coordinates $p = e^\beta > 1$ and $u = e^\gamma \ge 1$, the hyperbolic and Kramers--Wannier dual functions are exact rational expressions over $F$:
+\[
+  \tanh\beta = \frac{p^2-1}{p^2+1}, \qquad
+  \sinh(2\beta) = \frac{p^4-1}{2p^2}, \qquad
+  \cosh(2\beta^*) = \frac{p^4+1}{p^4-1}, \qquad
+  \sinh(2\beta^*) = \frac{2p^2}{p^4-1}.
+\]
+
+\begin{theorem}[Exact Algebraic Onsager--Kaufman Duality, Zero-Mode Dispersion, and Momentum Monotonicity; \lean{onsager\_duality\_exact\_equiv}, \lean{onsager\_zero\_mode\_cosh}, \lean{onsager\_dispersion\_monotone\_and\_branch}]
+\label{thm:onsager}
+For all $p > 1$ ($\beta > 0$) and $u \ge 1$ ($\gamma \ge 0$):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{(Exact duality equivalence):} From the exact polynomial factorization
+  \[
+    4 p^2 u^2\bigl(1 - \sinh(2\beta)\sinh(2\gamma)\bigr)
+    = \bigl((p^2+1) - u^2(p^2-1)\bigr)\bigl(u^2(p^2+1) + (p^2-1)\bigr),
+  \]
+  we have $e^{2\gamma}\tanh\beta < 1 \iff \sinh(2\beta)\sinh(2\gamma) < 1$.
+  \item \emph{(Exact zero-mode dispersion identity):} For all $p > 1$ and $u > 0$,
+  \[
+    \cosh(2\beta^*)\cosh(2\gamma) - \sinh(2\beta^*)\sinh(2\gamma)
+    = \frac{1}{2}\Bigl(u^2\tanh\beta + (u^2\tanh\beta)^{-1}\Bigr) \ge 1,
+  \]
+  with strict inequality off the critical curve $u^2 \tanh\beta = 1$.
+  \item \emph{(Momentum monotonicity and branch-point positivity):} For $p > 1$ and $u > 1$, $\sinh(2\beta^*)\sinh(2\gamma) > 0$, so $c(q) = \cosh(2\beta^*)\cosh(2\gamma) - \sinh(2\beta^*)\sinh(2\gamma)\cos q$ is strictly increasing in $q \in [0,\pi]$, and $\coth(2\beta^*)\coth(2\gamma) > 1$ strictly. Moreover, off criticality, the square-root branch point $q = i\kappa_{\mathrm{bp}}$ solving $c(i\kappa_{\mathrm{bp}}) = 1$ satisfies
+  \[
+    \cosh\kappa_{\mathrm{bp}} = \frac{\cosh(2\beta^*)\cosh(2\gamma) - 1}{\sinh(2\beta^*)\sinh(2\gamma)} = 1 + \frac{\cosh(2\beta^* - 2\gamma) - 1}{\sinh(2\beta^*)\sinh(2\gamma)} > 1.
+  \]
+\end{enumerate}
+\end{theorem}
+
+By Kaufman's spinor diagonalization~\cite{kaufman1949crystal,baxter1982exactly}, the exact finite-extent spectral modulus $\rho_{\mathrm{coupled}}(L;\beta,\gamma) = \Lambda_{\mathrm{odd}}/\Lambda_{\mathrm{even}}$ is
+\[
+  \rho_{\mathrm{coupled}}(L;\beta,\gamma) = \exp\!\left[\frac{1}{2}\left(-\gamma_0^{\mathrm{signed}} + \sum_{k=1}^{L-1} \gamma\!\left(\frac{2\pi k}{L}\right) - \sum_{k=0}^{L-1} \gamma\!\left(\frac{(2k+1)\pi}{L}\right)\right)\right],
+\]
+where $\gamma(q) = \operatorname{arccosh}(c(q))$ and $\gamma_0^{\mathrm{signed}} = 2\beta^* - 2\gamma = -\ln(e^{2\gamma}\tanh\beta)$. By the Euler--Maclaurin / Poisson summation formula for analytic periodic functions on a strip of half-width $\kappa_{\mathrm{bp}}$, the finite-extent error decays as $O(e^{-\kappa_{\mathrm{bp}} L})$ as $L \to \infty$, converging to $e^{2\gamma}\tanh\beta < 1$ in the disordered phase and to $1$ in the ordered phase.
+
+\paragraph{Resolution of Version~1's Undecided Cell $(\beta,\gamma) = (0.1,1.0)$ and Gate Redesign.}
+Version~1 coupled its formal theorem and its $L \le 12$ numerical scan under a single joint pass/fail gate, which failed on $(\beta,\gamma)=(0.1,1.0)$ because the observed drift from $L=10$ to $L=12$ was $3.49 \times 10^{-2} > 10^{-2}$ (followed by an unfortunate ``fabricated anyway'' remark, which we formally retract). Table~\ref{tab:onsager} and Figure~\ref{fig:onsager}(a) resolve all four cells completely (cross-verified to $< 10^{-12}$ against direct $2^L \times 2^L$ transfer-matrix eigenvalues at $L = 2,4,6$). At $(\beta,\gamma) = (0.1,1.0)$, $\sinh(0.2)\sinh(2.0) = 0.73021758 < 1$, so the system is strictly disordered with asymptotic modulus $e^2\tanh(0.1) = 0.73645240 < 1$, but its branch-point gap is small ($\kappa_{\mathrm{bp}} = 0.07234147$, correlation length $1/\kappa_{\mathrm{bp}} \approx 13.82$ sites). Hence $L \le 12$ sits inside a single horizontal correlation length, quantitatively explaining why the $L=10\to 12$ drift was $0.03488585$ before decaying cleanly to $0.00686018$ over $L=32\to 40$. In Version~2 we replace Version~1's conflated gate with two decoupled governance gates: \textbf{Gate~A} (machine-checked Lean~4.36.0 + AST zero-float exact Python verification of all theorems: \emph{PASS}) and \textbf{Gate~B} (coupled Kaufman--Onsager diagnostic across $L \le 40$: \emph{4/4 cells resolved}).
+
+\begin{table}[t]
+\centering
+\caption{Exact Kaufman--Onsager finite-extent spectral moduli $\rho_{\mathrm{coupled}}(L;\beta,\gamma)$ across all four Version~1 Section~7 cells (cross-verified to $<10^{-12}$ against direct $2^L\times 2^L$ matrices at $L=2,4,6$).}
+\label{tab:onsager}
+\footnotesize
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$(\beta,\gamma)$ & $\sinh 2\beta \sinh 2\gamma$ & Phase & $\kappa_{\mathrm{bp}}$ & $\rho(L=10)$ & $\rho(L=12)$ & $\rho(L=40)$ & $\rho(\infty)$ & Drift $10\!\to\!12$ \\
+\midrule
+$(0.5, 0.0)$ & $0.000000$ & Decoupled  & ---        & $0.462117$ & $0.462117$ & $0.462117$ & $0.462117$ & $0.000000$ \\
+$(0.5, 0.2)$ & $0.482717$ & Disordered & $0.622648$ & $0.689220$ & $0.689352$ & $0.689398$ & $0.689398$ & $0.000131$ \\
+$(0.1, 1.0)$ & $0.730218$ & Disordered & $0.072341$ & $0.591753$ & $0.626639$ & $0.729861$ & $0.736452$ & $0.034886$ \\
+$(0.5, 0.5)$ & $1.381098$ & Ordered    & $0.228063$ & $0.985737$ & $0.991915$ & $0.999993$ & $1.000000$ & $0.006177$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_onsager_and_counterexamples.pdf}
+  \caption{\textbf{Exact Kaufman--Onsager resolution and CE-1 refutation.} (a) Finite-extent coupled spectral moduli $\rho_{\mathrm{coupled}}(L;\beta,\gamma)$ for $L \in [2,40]$ across all four Version~1 cells, showing complete resolution of the v1 undecided cell $(0.1,1.0) \to e^2\tanh(0.1) = 0.736452 < 1$ beyond the shaded $L \le 12$ window. (b) CE-1 coupled $L=2$ one-step correlation $\E_{2,w}[A(X_0)A(X_1)]$ at $p=3, q=1$ ($\tanh\beta = 1/2$) crossing the decoupled bound at $r_w^* = 1+\sqrt{7/3} \approx 2.528$, with our machine-checked rational witness $r_w = 4 \implies \frac{64}{109} \approx 0.5872 > \frac{1}{2}$ and ferromagnetic ceiling $\tanh(2\beta) = \frac{4}{5}$.}
+  \label{fig:onsager}
+\end{figure}
+
+\section{Five-Mechanism Sharp Counterexample Taxonomy}
+\label{sec:counterexamples}
+
+To prove that every structural hypothesis in Sections~\ref{sec:core}--\ref{sec:perturb} is strictly load-bearing, we formalize five exact counterexamples in \lean{SharpCounterexamples.lean}.
+
+\begin{theorem}[CE-1: Coupled $L=2$ Refutation of Version~1 Corollaries 5.3--5.4 and General-$L$ Ferromagnetic Collapse; \lean{ce1\_coupled\_L2\_refutes\_v1\_corollaries}, \lean{ce1\_explicit\_rational\_witness}, \lean{ce1\_ferro\_limit\_all\_L}]
+\label{thm:ce1}
+Consider $L = 2$ with free temporal boundaries ($N=1$), ferromagnetic spatial weight $w(00)=w(11)=r_w > 0$, $w(01)=w(10)=1$, and mean-zero bounded observable $A = \frac{1}{2}(s_0 + s_1) \in \{-1,0,+1\}$ ($|A| \le 1$). Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item The exact one-step correlation is
+  \[
+    \E_{2,w}[A(X_0)A(X_1)] = \frac{r_w^2(p^2 - q^2)}{(r_w^2 + 1)(p^2 + q^2) + 4 r_w p q}.
+  \]
+  \item For all $p > q > 0$ and all $r_w > 0$ satisfying $2 p q r_w^2 > 4 p q r_w + (p^2+q^2)$, we have $\E_{2,w}[A(X_0)A(X_1)] > \frac{p-q}{p+q} = \tanh\beta$, refuting Version~1's unqualified Corollaries~5.3--5.4.
+  \item \emph{(Explicit rational witness):} At $(p,q,r_w) = (3,1,4)$, $\tanh\beta = \frac{1}{2} < \frac{64}{109} = \E_{2,w}[A(X_0)A(X_1)]$ (Figure~\ref{fig:onsager}(b)).
+  \item \emph{(General-$L$ ferromagnetic collapse):} As $\gamma \to +\infty$ on an $L$-site ring ($L \ge 2$), the effective two-state lock-in correlation equals $\frac{p^L - q^L}{p^L + q^L} = \tanh(L\beta)$, which strictly exceeds $\tanh\beta$ with exact gap $1 - \tanh(L\beta) = \frac{2 q^L}{p^L + q^L} \to 0$ exponentially in $L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[CE-2: Negative Coupling $\beta < 0$ Sign-Flip and Oscillation; \lean{ce2\_neg\_beta\_sign\_flip\_and\_oscillation}]
+\label{thm:ce2}
+For all $0 < p < q$ ($\beta < 0$) and all $L = k+1 \ge 1$: (i) $D Z^k < 0$ strictly (so the unsigned formula $D Z^{L-1}$ fails as a nonnegative modulus); (ii) $\E^{\mathrm{free}}_{L,1}[s_k(X_0)s_k(X_1)] = D/Z < 0$; and (iii) $\E^{\mathrm{free}}_{L,2}[s_k(X_0)s_k(X_2)] = (D/Z)^2 > 0$.
+\end{theorem}
+
+\begin{theorem}[CE-3: Periodic Temporal Boundary Antipode Violation; \lean{ce3\_periodic\_antipode\_sandwich}]
+\label{thm:ce3}
+For all $r \in (0,1)$ and all $m \ge 1$ (periodic loop of length $M = 2m$, antipodal separation $t_1 = m$),
+\[
+  r^m < \frac{2 r^m}{1 + r^{2m}} < 2 r^m,
+\]
+showing that omitting free temporal boundary conditions violates the $r^m$ bound by a factor approaching $2$ as $m \to \infty$.
+\end{theorem}
+
+\begin{theorem}[CE-4: Spatial Decoupling Alone Does Not Imply Uniformity; \lean{ce4\_inhom\_unbounded\_destroys\_uniformity}]
+\label{thm:ce4}
+At $\gamma = 0$ with site-dependent couplings $p_j = j+2, q_j = 1$, the top-site spin at extent $L = k+1$ has exact spectral ratio $\frac{k+1}{k+3} = 1 - \frac{2}{k+3}$. For every $M \ge 1$ and every $k \ge 2M$, $\frac{k+1}{k+3} > 1 - \frac{1}{M}$, so no uniform modulus $< 1$ exists despite complete spatial decoupling.
+\end{theorem}
+
+\begin{theorem}[CE-5: Extensive Prefactor Divergence and Exponential $\chi^2(L,0)$; \lean{ce5\_prefactor\_and\_chi2\_divergence}]
+\label{thm:ce5}
+For all $p > q > 0$, $L \ge 1$, and $N \ge 0$,
+\[
+  \E^{\mathrm{free}}_{L,N}\bigl[M_L(X_0)M_L(X_N)\bigr]
+  < \E^{\mathrm{free}}_{L+1,N}\bigl[M_{L+1}(X_0)M_{L+1}(X_N)\bigr]
+\]
+strictly (linear growth $L r^N$), while $\chi^2(\delta_0,\pi_L) = 2^L - 1$ diverges exponentially in $L$.
+\end{theorem}
+
+Table~\ref{tab:ce-summary} summarizes all five mechanisms side by side.
+
+\begin{table}[t]
+\centering
+\caption{Five-mechanism sharp counterexample taxonomy proving every hypothesis in Version~2 is load-bearing.}
+\label{tab:ce-summary}
+\footnotesize
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Dropped Hypothesis} & \textbf{Exact Witness / Quantitative Violation} & \textbf{Lean Theorem} \\
+\midrule
+CE-1 & Constant source weight ($w \equiv c$) & $(p,q,r_w)=(3,1,4) \Rightarrow \frac{64}{109} > \frac{1}{2}$; $L\ge 2$: $\tanh(L\beta)\to 1$ & \lean{ce1\_explicit\_rational\_witness} \\
+CE-2 & Positive coupling ($p > q$) & $0 < p < q \Rightarrow D Z^k < 0$, $N=1$ neg., $N=2$ pos. & \lean{ce2\_neg\_beta\_sign\_flip\_and\_oscillation} \\
+CE-3 & Free temporal BCs & Periodic antipode $r^m < \frac{2r^m}{1+r^{2m}} < 2 r^m$ & \lean{ce3\_periodic\_antipode\_sandwich} \\
+CE-4 & Uniform site gap bound & $\gamma=0, p_j=j+2, q_j=1 \Rightarrow \frac{k+1}{k+3} > 1-\frac{1}{M}$ & \lean{ce4\_inhom\_unbounded\_destroys\_uniformity} \\
+CE-5 & Bounded / local observable & $\Cov(M_L) = L r^N \uparrow$, $\chi^2(\delta_0,\pi_L) = 2^L - 1$ & \lean{ce5\_prefactor\_and\_chi2\_divergence} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification, Exact Computation, and Scope \& Limitations}
+\label{sec:verification}
+
+\subsection{Zero-Mathlib Lean 4.36.0 Verification and Exact Rational Python Suite}
+
+Every algebraic, combinatorial, spectral, cutoff, stability, duality, and counterexample theorem in Sections~\ref{sec:core}--\ref{sec:counterexamples} is machine-checked in a standalone, zero-Mathlib Lean~4.36.0 project (\texttt{lean-toolchain}: \texttt{leanprover/lean4:v4.36.0}, compiled with \texttt{-DwarningAsError=true}). Running \texttt{lake build} and \texttt{lake env lean lean/AuditAxioms.lean} verifies \textbf{56 audited headline declarations} with zero \texttt{sorry}, zero warnings, zero \texttt{native\_decide}, zero custom axioms, and axiom dependencies strictly within the standard Lean kernel set \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean-xref} provides the complete module-level cross-reference.
+
+\begin{table}[t]
+\centering
+\caption{Complete cross-reference of the 56 audited Lean~4.36.0 headline declarations in \lean{lean/AuditAxioms.lean} (0 \texttt{sorry}, 0 warnings, 0 \texttt{native\_decide}, axioms $\subseteq$ \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean-xref}
+\scriptsize
+\begin{tabular}{@{}p{4.0cm}c>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+\textbf{Lean Module} & \textbf{Count} & \textbf{Paper Ref.} & \textbf{Audited Headline Declarations} \\
+\midrule
+\lean{RateCore.lean} & 16 & Sec.~\ref{sec:core} (Thms.~\ref{thm:hamming}--\ref{thm:uniform-modulus}) & \lean{instOrderedFieldQ}, \lean{matVec\_symm}, \lean{matPowAct\_symm}, \lean{cauchy\_schwarz\_sq}, \lean{weighted\_cs\_sq}, \lean{schur\_test\_sq}, \lean{decKer\_eq\_hamming}, \lean{decKer\_symm}, \lean{decKer\_rowSum}, \lean{site\_split\_normSq}, \lean{site\_split\_sum\_even}, \lean{site\_split\_kernel\_normSq}, \lean{decKer\_fluct\_bound\_zero}, \lean{decKer\_fluct\_bound\_all\_L}, \lean{decKer\_fluct\_ratio\_form}, \lean{decKer\_specGap\_exact\_all\_beta} \\
+\addlinespace[3pt]
+\lean{TensorAndBoundary.lean} & 13 & Sec.~\ref{sec:tensor} (Thms.~\ref{thm:kron}--\ref{thm:periodic}) & \lean{kron\_perron\_eigen}, \lean{kron\_fluct\_bound}, \lean{kron\_fluct\_attained\_left}, \lean{kron\_fluct\_attained\_right}, \lean{defect\_extension\_uniform\_rate}, \lean{inhom\_decKer\_fluct\_bound}, \lean{decKer\_pow\_fluct\_bound}, \lean{free\_partition\_exact}, \lean{free\_gibbs\_cov\_uniform\_all\_N}, \lean{free\_gibbs\_bounded\_uniform\_all\_N}, \lean{periodic\_partition\_exact}, \lean{periodic\_single\_bond\_num\_exact}, \lean{periodic\_exceeds\_free\_strict} \\
+\addlinespace[3pt]
+\lean{CutoffAndPrefactor.lean} & 13 & Sec.~\ref{sec:cutoff} (Thms.~\ref{thm:walsh}--\ref{thm:tv-cutoff}) & \lean{bernoulli\_one\_add\_ge}, \lean{one\_add\_pow\_mul\_one\_sub\_le}, \lean{one\_add\_pow\_sub\_one\_le}, \lean{walshChar\_eigen}, \lean{walshChar\_orth}, \lean{k\_body\_walsh\_contraction}, \lean{extensive\_mag\_corr\_exact}, \lean{intensive\_mag\_corr\_exact}, \lean{point\_mass\_chi2\_exact}, \lean{chi2\_two\_sided\_cutoff}, \lean{tv\_upper\_cutoff\_window}, \lean{tv\_lower\_chebyshev\_cutoff}, \lean{hellinger\_single\_site\_bound} \\
+\addlinespace[3pt]
+\lean{PerturbationAndOnsager.lean} & 7 & Sec.~\ref{sec:perturb} (Thms.~\ref{thm:weyl}--\ref{thm:onsager}) & \lean{decKer\_quadForm\_lower\_all\_beta}, \lean{weyl\_top\_rayleigh\_lower}, \lean{weyl\_subleading\_upper}, \lean{weyl\_additive\_stability\_envelope}, \lean{onsager\_duality\_exact\_equiv}, \lean{onsager\_zero\_mode\_cosh}, \lean{onsager\_dispersion\_monotone\_and\_branch} \\
+\addlinespace[3pt]
+\lean{SharpCounterexamples.lean} & 7 & Sec.~\ref{sec:counterexamples} (Thms.~\ref{thm:ce1}--\ref{thm:ce5}) & \lean{ce1\_coupled\_L2\_refutes\_v1\_corollaries}, \lean{ce1\_explicit\_rational\_witness}, \lean{ce1\_ferro\_limit\_all\_L}, \lean{ce2\_neg\_beta\_sign\_flip\_and\_oscillation}, \lean{ce3\_periodic\_antipode\_sandwich}, \lean{ce4\_inhom\_unbounded\_destroys\_uniformity}, \lean{ce5\_prefactor\_and\_chi2\_divergence} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Independently of Lean, our Python verification package (\texttt{src/exact\_verify.py}, \texttt{tests/test\_exact\_suite.py}) executes eight exact-arithmetic verification suites using exclusively Python's \texttt{fractions.Fraction} and \texttt{sympy.Rational}. An automated AST auditor (\texttt{src/ast\_zero\_float\_audit.py}) enforces zero floating-point literals, zero \texttt{float()} casts, and zero floating-point library imports across all files in \texttt{src/} and \texttt{tests/}. All 9 pytest tests pass under \texttt{pytest -v -W error}.
+
+\subsection{Scope and Limitations}
+
+In keeping with strict mathematical candor, we explicitly state the boundaries of what is and is not proved here:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Interacting spatial couplings:} Beyond the exact 2D Ising Onsager--Kaufman duality (Section~\ref{sec:onsager}), localized coupled defects attached to a decoupled bath (Corollary~\ref{cor:defect}), and operator-norm bounded additive perturbations $\|E\|_2 \le \varepsilon Z^L$ (Theorem~\ref{thm:weyl}), we do \emph{not} claim a general non-perturbative proof of uniform spectral gaps for arbitrary fixed-$\gamma$ interacting lattice spin systems in higher dimensions.
+  \item \textbf{Finite-extent quantification vs.\ infinite-volume states:} All Lean theorems are universally quantified over all finite spatial extents $L \in \N$ and finite temporal separations $N \in \N$; we do not construct infinite-volume DLR Gibbs measures on $\{0,1\}^{\Z}$ inside Lean.
+  \item \textbf{Algebraic vs.\ transcendental coordinates:} Lean~4.36.0 theorems on Onsager--Kaufman duality (Theorem~\ref{thm:onsager}) are proved purely algebraically in exponential coordinates $(p, u) = (e^\beta, e^\gamma)$ over any ordered field $F$; the finite-$L$ Kaufman spinor sum $\rho_{\mathrm{coupled}}(L;\beta,\gamma)$ in Table~\ref{tab:onsager} and Figure~\ref{fig:onsager} is evaluated numerically and cross-verified to $<10^{-12}$ against direct $2^L \times 2^L$ symmetric transfer matrices at $L=2,4,6$.
+  \item \textbf{No gauge-theory or continuum claims:} Nothing in this paper claims a mass gap for Yang--Mills theory, non-abelian $SU(N)$ lattice gauge theory, or a continuum scaling limit.
+\end{enumerate}
+
+\subsection{Reproducibility}
+
+All Lean~4.36.0 sources, exact rational verification suites, figure scripts, benchmark data, and a byte-identical copy of this manuscript are archived in the public MIT repository
+\begin{center}
+\url{https://github.com/lluiseriksson/decoupled-z2-uniform-spectral-modulus-v2} \quad (release tag \texttt{v1.0.0}).
+\end{center}
+Full verification is reproduced via:
+\begin{verbatim}
+lake build
+lake env lean lean/AuditAxioms.lean
+python3 src/ast_zero_float_audit.py
+python3 src/exact_verify.py
+pytest -v -W error
+\end{verbatim}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
